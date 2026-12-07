@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11131a">
+<title>深夜の朗読室</title>
+<style>
+:root{--bg:#10121a;--panel:#191c27;--panel2:#202433;--text:#ececf1;--muted:#9da3b4;--line:#303548;--gold:#c8ae83;--gold2:#e0c69b;--danger:#d88b8b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#303348 0%,#171a25 42%,#10121a 78%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px calc(38px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:14px 0 24px}
+.moon{font-size:30px;color:var(--gold);margin-bottom:8px}
+h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:500;letter-spacing:.13em;font-size:27px;margin:0}
+.sub{font-size:10px;letter-spacing:.24em;color:var(--muted);margin-top:9px}
+.tagline{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;color:#c5c5ce;font-size:13px;margin-top:15px}
+.card{background:rgba(25,28,39,.92);border:1px solid var(--line);border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 12px 35px #0002}
+.label{font-size:12px;color:var(--gold2);letter-spacing:.08em;margin:0 0 11px;display:block}
+textarea{width:100%;min-height:230px;resize:vertical;background:#11141d;color:var(--text);border:1px solid #353a4d;border-radius:12px;padding:15px;font:15px/1.95 "Yu Mincho","Hiragino Mincho ProN",serif;outline:none}
+textarea:focus,select:focus{border-color:var(--gold)}
+.row{display:flex;gap:12px;align-items:center}
+.row>*{flex:1;min-width:0}
+select{width:100%;background:#11141d;color:var(--text);border:1px solid #353a4d;border-radius:10px;padding:12px;font-size:14px}
+.field{margin:15px 0}
+.fieldhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:9px}
+.value{color:var(--gold2);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--gold);height:24px}
+.hint{font-size:11px;color:var(--muted);line-height:1.7;margin:8px 0 0}
+.buttons{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:9px;margin-top:16px}
+button{border:1px solid var(--line);border-radius:12px;padding:14px 10px;background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:linear-gradient(135deg,#d5bd98,#a88c63);color:#171820;border:0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;margin-top:14px;min-height:20px}
+.dot{width:7px;height:7px;border-radius:50%;background:#777}
+.dot.live{background:#9fc59e;box-shadow:0 0 10px #9fc59e}
+.progress{height:3px;background:#34394a;border-radius:9px;overflow:hidden;margin-top:13px}
+.bar{height:100%;width:0;background:var(--gold);transition:width .2s}
+.footer{text-align:center;color:#747b8e;font-size:10px;line-height:1.8;margin-top:23px}
+.smallbtn{padding:8px 11px;font-size:11px;background:transparent;color:var(--muted)}
+@media(max-width:430px){.wrap{padding-left:14px;padding-right:14px}.card{padding:15px}h1{font-size:25px}.buttons{grid-template-columns:1fr 1fr 1fr}.buttons button{font-size:12px;padding:13px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="moon">☾</div>
+  <h1>深夜の朗読室</h1>
+  <div class="sub">MIDNIGHT READING ROOM</div>
+  <div class="tagline">静かな夜に、物語を聴く。</div>
+</header>
+
+<section class="card">
+  <label class="label" for="story">朗読する文章</label>
+  <textarea id="story" spellcheck="false">僕は月に何度か、東京へ行く。
+
+理由は特に難しいものではない。会いたい女の子がいるからだ。
+
+新潟から東京までは、それなりに距離がある。新幹線に乗ればあっという間だし、高速道路を走れば、窓の外の景色は少しずつ変わっていく。
+
+けれど、距離というものは必ずしも時間だけで測れるわけではない。会いたい人がいる場所までの距離は、いつだって少し長い。</textarea>
+  <div class="row" style="margin-top:9px">
+    <button class="smallbtn" id="sampleBtn">サンプルに戻す</button>
+    <button class="smallbtn" id="clearBtn">文章を消去</button>
+  </div>
+  <p class="hint">入力した文章はこのブラウザ内に保存できます。長文は段落ごとに区切って読み上げます。</p>
+</section>
+
+<section class="card">
+  <div class="field">
+    <label class="label" for="voice">朗読する声</label>
+    <select id="voice"><option>音声を読み込み中...</option></select>
+    <p class="hint" id="voiceHint">利用できる日本語音声を端末から取得します。</p>
+  </div>
+  <div class="field">
+    <div class="fieldhead"><label for="rate">話す速さ</label><span class="value" id="rateVal">0.85倍</span></div>
+    <input id="rate" type="range" min="0.65" max="1.15" step="0.05" value="0.85">
+    <p class="hint">ゆっくりめにすると、落ち着いた朗読に近づきます。</p>
+  </div>
+  <div class="field">
+    <div class="fieldhead"><label for="pitch">声の高さ</label><span class="value" id="pitchVal">0.90</span></div>
+    <input id="pitch" type="range" min="0.7" max="1.2" step="0.05" value="0.9">
+    <p class="hint">低めに設定すると、声の印象が落ち着く場合があります。実際の声質は端末の音声に依存します。</p>
+  </div>
+  <div class="field">
+    <div class="fieldhead"><label for="pause">段落の間</label><span class="value" id="pauseVal">1.8秒</span></div>
+    <input id="pause" type="range" min="0.5" max="4" step="0.1" value="1.8">
+  </div>
+</section>
+
+<section class="card">
+  <span class="label">朗読コントロール</span>
+  <div class="buttons">
+    <button class="primary" id="playBtn">▶ 再生</button>
+    <button id="pauseBtn">Ⅱ 一時停止</button>
+    <button id="stopBtn">■ 停止</button>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">再生する文章を準備しています。</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <p class="hint">※音声はブラウザの読み上げ機能を使用します。初回は「再生」を押して音声を開始してください。</p>
+</section>
+
+<section class="card">
+  <span class="label">文章の保存</span>
+  <div class="row">
+    <button id="saveBtn">この文章を保存</button>
+    <button id="loadBtn">保存した文章を復元</button>
+  </div>
+  <p class="hint" id="saveStatus">保存先は現在使用しているブラウザです。別の端末とは同期されません。</p>
+</section>
+
+<div class="footer">深夜の朗読室 · VERSION 0.1<br>静かな夜に、少しだけ自分の時間を。</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const sample=$('story').value;
+let voices=[], paragraphs=[], current=0, stopped=true, paused=false, runToken=0;
+
+function getJapaneseVoices(){
+  if(!('speechSynthesis' in window)){ $('voiceHint').textContent='このブラウザは音声読み上げに対応していません。'; $('playBtn').disabled=true; return; }
+  voices=speechSynthesis.getVoices();
+  const ja=voices.filter(v=>v.lang && v.lang.toLowerCase().startsWith('ja'));
+  const select=$('voice'); select.innerHTML='';
+  if(!ja.length){
+    const op=document.createElement('option'); op.value=''; op.textContent='日本語音声が見つかりません'; select.appendChild(op);
+    $('voiceHint').textContent='端末の日本語音声が読み込まれていない可能性があります。少し待って再読み込みしてください。';
+    return;
+  }
+  ja.forEach((v,i)=>{const op=document.createElement('option');op.value=voices.indexOf(v);op.textContent=v.name+' ('+v.lang+')';select.appendChild(op)});
+  const preferred=ja.find(v=>/kyoko|otoya|nanami|ichiro|japanese/i.test(v.name)) || ja[0];
+  select.value=voices.indexOf(preferred);
+  $('voiceHint').textContent=ja.length+'種類の日本語音声が見つかりました。声の種類は端末によって異なります。';
+}
+getJapaneseVoices();
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=getJapaneseVoices;
+
+['rate','pitch','pause'].forEach(id=>{
+  $(id).addEventListener('input',()=>{
+    const v=Number($(id).value);
+    $(id+'Val').textContent=id==='rate'?v.toFixed(2)+'倍':id==='pitch'?v.toFixed(2):v.toFixed(1)+'秒';
+  });
+});
+function setStatus(msg,live=false){$('status').textContent=msg;$('dot').classList.toggle('live',live)}
+function splitText(text){
+  return text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+}
+function speakNext(token){
+  if(token!==runToken || stopped || paused) return;
+  if(current>=paragraphs.length){
+    stopped=true; setStatus('朗読が終わりました。',false); $('bar').style.width='100%'; return;
+  }
+  const text=paragraphs[current];
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang='ja-JP';
+  const idx=Number($('voice').value);
+  if(Number.isInteger(idx) && voices[idx]) utter.voice=voices[idx];
+  utter.rate=Number($('rate').value);
+  utter.pitch=Number($('pitch').value);
+  utter.onstart=()=>{if(token===runToken){setStatus('朗読中 · '+(current+1)+' / '+paragraphs.length,true);$('bar').style.width=(current/paragraphs.length*100)+'%'}};
+  utter.onend=()=>{
+    if(token!==runToken || stopped) return;
+    current++;
+    $('bar').style.width=(current/paragraphs.length*100)+'%';
+    if(current>=paragraphs.length){stopped=true;setStatus('朗読が終わりました。');return;}
+    window.setTimeout(()=>speakNext(token),Number($('pause').value)*1000);
+  };
+  utter.onerror=(e)=>{if(token===runToken && e.error!=='canceled' && e.error!=='interrupted'){stopped=true;setStatus('音声の再生でエラーが発生しました。もう一度お試しください。')}};
+  speechSynthesis.speak(utter);
+}
+$('playBtn').addEventListener('click',()=>{
+  const text=$('story').value.trim();
+  if(!text){setStatus('文章を入力してください。');return;}
+  if(!('speechSynthesis' in window)){setStatus('このブラウザでは読み上げできません。');return;}
+  if(paused && speechSynthesis.paused){speechSynthesis.resume();paused=false;stopped=false;setStatus('朗読を再開しました。',true);return;}
+  speechSynthesis.cancel(); runToken++; paragraphs=splitText(text); current=0; stopped=false; paused=false; $('bar').style.width='0%';
+  speakNext(runToken);
+});
+$('pauseBtn').addEventListener('click',()=>{
+  if(speechSynthesis.speaking && !speechSynthesis.paused){speechSynthesis.pause();paused=true;setStatus('一時停止中');}
+  else if(paused){speechSynthesis.resume();paused=false;setStatus('朗読中',true);}
+});
+$('stopBtn').addEventListener('click',()=>{
+  runToken++; speechSynthesis.cancel(); stopped=true; paused=false; current=0; $('bar').style.width='0%'; setStatus('停止しました。');
+});
+$('sampleBtn').addEventListener('click',()=>{$('story').value=sample;setStatus('サンプル文章に戻しました。')});
+$('clearBtn').addEventListener('click',()=>{$('story').value='';setStatus('文章を消去しました。')});
+$('saveBtn').addEventListener('click',()=>{
+  try{localStorage.setItem('midnightReadingText',$('story').value);$('saveStatus').textContent='文章をこのブラウザに保存しました。';}
+  catch(e){$('saveStatus').textContent='保存できませんでした。ブラウザの設定をご確認ください。'}
+});
+$('loadBtn').addEventListener('click',()=>{
+  const saved=localStorage.getItem('midnightReadingText');
+  if(saved!==null){$('story').value=saved;$('saveStatus').textContent='保存した文章を復元しました。';}
+  else $('saveStatus').textContent='保存された文章はありません。';
+});
+</script>
+</body>
+</html>
